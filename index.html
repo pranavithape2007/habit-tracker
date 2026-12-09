@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+ 
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Habit Tracker</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --card-bg: rgba(255, 255, 255, 0.96);
+            --text-primary: #0f172a;
+            --text-secondary: #334155;
+            --text-muted: #64748b;
+            --border-color: #cbd5e1;
+            --focus-ring: rgba(79, 70, 229, 0.22);
+            
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --secondary-bg: #f1f5f9;
+            --secondary-hover: #e2e8f0;
+            --secondary-text: #334155;
+
+            /* Feedback Badge Colors */
+            --success-bg: #ecfdf5;
+            --success-text: #065f46;
+            --success-border: #a7f3d0;
+            --success-bar: #10b981;
+
+            --warning-bg: #fffbeb;
+            --warning-text: #92400e;
+            --warning-border: #fde68a;
+            --warning-bar: #f59e0b;
+
+            --alert-bg: #fef2f2;
+            --alert-text: #991b1b;
+            --alert-border: #fecaca;
+            --alert-bar: #ef4444;
+
+            --radius-lg: 18px;
+            --radius-md: 11px;
+            --radius-sm: 6px;
+            --shadow-card: 0 25px 50px -12px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.25);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        
+            background-color: #0f172a;
+            background-image: 
+                linear-gradient(135deg, rgba(15, 23, 42, 0.80) 0%, rgba(30, 41, 59, 0.72) 100%),
+                url('https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=2070&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.25rem;
+            line-height: 1.5;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 640px;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            padding: 1.75rem;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card-header {
+            text-align: center;
+            margin-bottom: 1.75rem;
+        }
+
+        .brand-eyebrow {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--primary-color);
+            background-color: rgba(79, 70, 229, 0.1);
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            margin-bottom: 0.65rem;
+        }
+
+        .card-header h1 {
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.025em;
+            margin-bottom: 0.4rem;
+        }
+
+        .card-header p {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+
+        .habit-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+
+        .form-group label {
+            font-size: 0.925rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .label-title-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .label-icon {
+            width: 17px;
+            height: 17px;
+            color: var(--primary-color);
+            flex-shrink: 0;
+        }
+
+        .unit-hint {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            background-color: var(--secondary-bg);
+            padding: 0.18rem 0.55rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid #e2e8f0;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 0.82rem 1rem;
+            font-size: 1rem;
+            font-family: inherit;
+            color: var(--text-primary);
+            background-color: #f8fafc;
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-md);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+
+        input[type="number"]::placeholder {
+            color: #94a3b8;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            background-color: #ffffff;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px var(--focus-ring);
+        }
+
+   
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-top: 0.5rem;
+        }
+
+        button {
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.975rem;
+            font-weight: 600;
+            padding: 0.85rem 1.25rem;
+            border-radius: var(--radius-md);
+            border: none;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #4338ca 0%, #3730a3 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(79, 70, 229, 0.42);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary-bg);
+            color: var(--secondary-text);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--secondary-hover);
+            color: var(--text-primary);
+        }
+
+    
+        #result {
+            display: none; 
+            animation: fadeInSlide 0.35s ease-out forwards;
+        }
+
+        #result.visible {
+            display: block;
+        }
+
+        @keyframes fadeInSlide {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .report-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 0.95rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .report-header-left h2 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .report-date {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .overall-score-pill {
+            font-size: 0.82rem;
+            font-weight: 700;
+            padding: 0.35rem 0.75rem;
+            border-radius: 999px;
+            border: 1px solid transparent;
+        }
+
+        .report-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .habit-report-item {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: var(--radius-md);
+            padding: 1.1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+        }
+
+        .habit-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .habit-title {
+            font-size: 0.98rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .habit-metric {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 6px;
+            background-color: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.5s ease-out;
+        }
+
+  
+        .feedback-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.48rem 0.75rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.875rem;
+            font-weight: 500;
+            border: 1px solid transparent;
+        }
+
+        .status-tag {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            opacity: 0.9;
+        }
+
+        .badge-success {
+            background-color: var(--success-bg);
+            color: var(--success-text);
+            border-color: var(--success-border);
+        }
+
+        .badge-warning {
+            background-color: var(--warning-bg);
+            color: var(--warning-text);
+            border-color: var(--warning-border);
+        }
+
+        .badge-alert {
+            background-color: var(--alert-bg);
+            color: var(--alert-text);
+            border-color: var(--alert-border);
+        }
+
+ 
+        @media (min-width: 600px) {
+            body {
+                padding: 2rem;
+            }
+
+            .card {
+                padding: 2.35rem;
+            }
+
+            .card-header h1 {
+                font-size: 1.9rem;
+            }
+
+            .button-group {
+                flex-direction: row;
+            }
+
+            .btn-primary {
+                flex: 2;
+            }
+
+            .btn-secondary {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <main class="app-container">
+      
+        <section class="card" aria-labelledby="tracker-heading">
+            <header class="card-header">
+                <span class="brand-eyebrow">Personal Wellness &amp; Focus</span>
+                <h1 id="tracker-heading">Daily Habit Tracker</h1>
+                <p>Log your daily study, fitness, and screen time to review your habit balance.</p>
+            </header>
+
+            <form class="habit-form" onsubmit="event.preventDefault(); showHabits();" novalidate>
+         
+                <div class="form-group">
+                    <label for="study">
+                        <span class="label-title-group">
+                            <svg class="label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                            </svg>
+                            <span>Study Duration</span>
+                        </span>
+                        <span class="unit-hint">Hours</span>
+                    </label>
+                    <div class="input-wrapper">
+                        <input 
+                            type="number" 
+                            id="study" 
+                            min="0" 
+                            max="24"
+                            step="0.5" 
+                            placeholder="e.g., 3.5"
+                            required
+                        >
+                    </div>
+                </div>
+
+           
+                <div class="form-group">
+                    <label for="fitness">
+                        <span class="label-title-group">
+                            <svg class="label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+                            </svg>
+                            <span>Fitness / Exercise Duration</span>
+                        </span>
+                        <span class="unit-hint">Minutes</span>
+                    </label>
+                    <div class="input-wrapper">
+                        <input 
+                            type="number" 
+                            id="fitness" 
+                            min="0" 
+                            max="1440"
+                            step="5" 
+                            placeholder="e.g., 45"
+                            required
+                        >
+                    </div>
+                </div>
+
+              
+                <div class="form-group">
+                    <label for="screen">
+                        <span class="label-title-group">
+                            <svg class="label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                                <line x1="8" y1="21" x2="16" y2="21"></line>
+                                <line x1="12" y1="17" x2="12" y2="21"></line>
+                            </svg>
+                            <span>Leisure Screen Time</span>
+                        </span>
+                        <span class="unit-hint">Hours</span>
+                    </label>
+                    <div class="input-wrapper">
+                        <input 
+                            type="number" 
+                            id="screen" 
+                            min="0" 
+                            max="24"
+                            step="0.5" 
+                            placeholder="e.g., 2.0"
+                            required
+                        >
+                    </div>
+                </div>
+
+             
+                <div class="button-group">
+                    <button type="button" class="btn-primary" onclick="showHabits()">
+                        Show My Habits
+                    </button>
+                    <button type="button" class="btn-secondary" onclick="clearHabits()">
+                        Clear
+                    </button>
+                </div>
+            </form>
+        </section>
+
+      >
+        <div id="result" class="card" aria-live="polite"></div>
+    </main>
+
+    <script>
+   
+       
+        function showHabits() {
+         
+            const studyRaw = document.getElementById("study").value.trim();
+            const fitnessRaw = document.getElementById("fitness").value.trim();
+            const screenRaw = document.getElementById("screen").value.trim();
+
+    
+            if (studyRaw === "" || fitnessRaw === "" || screenRaw === "") {
+                alert("Please fill in all three fields (Study, Fitness, and Screen Time) before generating your habit report.");
+                return;
+            }
+
+       
+            const studyHours = Number(studyRaw);
+            const fitnessMins = Number(fitnessRaw);
+            const screenHours = Number(screenRaw);
+
+            if (
+                isNaN(studyHours) || studyHours < 0 ||
+                isNaN(fitnessMins) || fitnessMins < 0 ||
+                isNaN(screenHours) || screenHours < 0
+            ) {
+                alert("Please enter valid non-negative numbers (0 or greater) for all habit fields.");
+                return;
+            }
+
+            let goalsMetCount = 0;
+
+       
+            let studyFeedback = "";
+            let studyStatus = "";
+            let studyBadgeClass = "";
+            let studyBarColor = "";
+            const studyPct = Math.min(100, Math.round((studyHours / 4) * 100));
+
+            if (studyHours >= 2) {
+                studyFeedback = studyHours >= 4 ? "Outstanding deep study focus!" : "Great study focus!";
+                studyStatus = "Goal Met";
+                studyBadgeClass = "badge-success";
+                studyBarColor = "var(--success-bar)";
+                goalsMetCount++;
+            } else {
+                studyFeedback = "Needs More Focus — try to reach at least 2 hours.";
+                studyStatus = "Below Target";
+                studyBadgeClass = "badge-alert";
+                studyBarColor = "var(--alert-bar)";
+            }
+
+         
+            let fitnessFeedback = "";
+            let fitnessStatus = "";
+            let fitnessBadgeClass = "";
+            let fitnessBarColor = "";
+            const fitnessPct = Math.min(100, Math.round((fitnessMins / 45) * 100));
+
+            if (fitnessMins >= 30) {
+                fitnessFeedback = fitnessMins >= 45 ? "Active & Healthy — peak workout achieved!" : "Active & Healthy!";
+                fitnessStatus = "Goal Met";
+                fitnessBadgeClass = "badge-success";
+                fitnessBarColor = "var(--success-bar)";
+                goalsMetCount++;
+            } else {
+                fitnessFeedback = "Aim for 30+ mins of daily physical activity.";
+                fitnessStatus = "Below Target";
+                fitnessBadgeClass = "badge-alert";
+                fitnessBarColor = "var(--alert-bar)";
+            }
+
+       
+            let screenFeedback = "";
+            let screenStatus = "";
+            let screenBadgeClass = "";
+            let screenBarColor = "";
+            const screenPct = Math.min(100, Math.round((screenHours / 6) * 100));
+
+            if (screenHours <= 3) {
+                screenFeedback = screenHours <= 1.5 ? "Balanced Screen Use — well under limit!" : "Balanced Screen Use!";
+                screenStatus = "Within Limit";
+                screenBadgeClass = "badge-success";
+                screenBarColor = "var(--success-bar)";
+                goalsMetCount++;
+            } else {
+                screenFeedback = "High Screen Time Warning — consider offline breaks.";
+                screenStatus = "Over Limit";
+                screenBadgeClass = "badge-alert";
+                screenBarColor = "var(--alert-bar)";
+            }
+
+         
+            let overallLabel = "";
+            let overallBadgeClass = "";
+            if (goalsMetCount === 3) {
+                overallLabel = "Daily Balance: 3/3 Optimal";
+                overallBadgeClass = "badge-success";
+            } else if (goalsMetCount >= 1) {
+                overallLabel = `Daily Balance: ${goalsMetCount}/3 Moderate`;
+                overallBadgeClass = "badge-warning";
+            } else {
+                overallLabel = "Daily Balance: 0/3 Needs Attention";
+                overallBadgeClass = "badge-alert";
+            }
+
+            
+            const todayFormatted = new Date().toLocaleDateString(undefined, {
+                weekday: 'short',
+                month: 'short',
+                day: 'numeric'
+            });
+
+        
+            const resultDiv = document.getElementById("result");
+            resultDiv.innerHTML = `
+                <div class="report-header">
+                    <div class="report-header-left">
+                        <h2>Daily Habit Summary</h2>
+                        <span class="report-date">${todayFormatted}</span>
+                    </div>
+                    <span class="overall-score-pill ${overallBadgeClass}">${overallLabel}</span>
+                </div>
+
+                <div class="report-grid">
+                    <!-- Study Summary Item -->
+                    <div class="habit-report-item">
+                        <div class="habit-top-row">
+                            <span class="habit-title">Study Duration</span>
+                            <span class="habit-metric">${studyHours} ${studyHours === 1 ? 'hr' : 'hrs'}</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" style="width: ${studyPct}%; background-color: ${studyBarColor};"></div>
+                        </div>
+                        <div class="feedback-badge ${studyBadgeClass}">
+                            <span>${studyFeedback}</span>
+                            <span class="status-tag">${studyStatus}</span>
+                        </div>
+                    </div>
+
+                    <!-- Fitness Summary Item -->
+                    <div class="habit-report-item">
+                        <div class="habit-top-row">
+                            <span class="habit-title">Fitness &amp; Exercise</span>
+                            <span class="habit-metric">${fitnessMins} ${fitnessMins === 1 ? 'min' : 'mins'}</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" style="width: ${fitnessPct}%; background-color: ${fitnessBarColor};"></div>
+                        </div>
+                        <div class="feedback-badge ${fitnessBadgeClass}">
+                            <span>${fitnessFeedback}</span>
+                            <span class="status-tag">${fitnessStatus}</span>
+                        </div>
+                    </div>
+
+                    <!-- Screen Time Summary Item -->
+                    <div class="habit-report-item">
+                        <div class="habit-top-row">
+                            <span class="habit-title">Screen Time</span>
+                            <span class="habit-metric">${screenHours} ${screenHours === 1 ? 'hr' : 'hrs'}</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" style="width: ${screenPct}%; background-color: ${screenBarColor};"></div>
+                        </div>
+                        <div class="feedback-badge ${screenBadgeClass}">
+                            <span>${screenFeedback}</span>
+                            <span class="status-tag">${screenStatus}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+
+            resultDiv.classList.add("visible");
+        }
+
+   
+        function clearHabits() {
+            document.getElementById("study").value = "";
+            document.getElementById("fitness").value = "";
+            document.getElementById("screen").value = "";
+
+            const resultDiv = document.getElementById("result");
+            resultDiv.innerHTML = "";
+            resultDiv.classList.remove("visible");
+        }
+    </script>
+</body>
+</html>
